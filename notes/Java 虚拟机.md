@@ -655,6 +655,8 @@ Parallel 默认开启自适应调节，综合 Minor GC 与 Full GC 各自的时�
 
 Parallel 则取该带余量历史平均值与新生代已用空间中的较小值，小于老年代剩余空间时才尝试进行 Minor GC（JDK 21 至 21.0.3 比较当前已提交空间中的剩余空间，21.0.4 起计入老年代潜在的扩容空间）。JDK 6 Update 24 之前还需要 HandlePromotionFailure 参数允许担保失败才会冒险进行 Minor GC，之后该参数不再起作用。G1 没有这一步，复制时找不到空闲的 Region 就是 Evacuation Failure，见 [Full GC 的触发条件](#full-gc-的触发条件)。
 
+JDK 6 Update 24 之后，HandlePromotionFailure 参数不会再影响到虚拟机的空间分配担保策略，只要老年代的连续空间大于新生代对象总大小或者历次晋升的平均大小就会进行Minor GC，否则将进行 Full GC。
+
 ### Full GC 的触发条件
 
 传统分代收集器中，Minor GC 通常在新生代分配空间不足时触发。Full GC 则相对复杂，常见条件如下：
