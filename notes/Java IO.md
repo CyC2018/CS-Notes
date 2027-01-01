@@ -387,8 +387,12 @@ public static void fastCopy(String src, String dist) throws IOException {
             /* 切换读写 */
             buffer.flip();
 
-            /* 把缓冲区的内容写入输出文件中 */
-            fcout.write(buffer);
+            /* 一次 write() 可能只写出部分字节，全部写完后才能 clear() */
+            while (buffer.hasRemaining()) {
+                if (fcout.write(buffer) == 0) {
+                    throw new IOException("无法继续写入目标文件");
+                }
+            }
 
             /* 清空缓冲区 */
             buffer.clear();
