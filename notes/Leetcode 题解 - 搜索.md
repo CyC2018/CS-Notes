@@ -216,68 +216,40 @@ Explanation: The endWord "cog" is not in wordList, therefore no possible transfo
 
 把每个单词看成节点，只差一个字符的两个单词之间连一条边，问题就变成了无权图的最短路径。
 
+题目限定单词只含小写英文字母。BFS 每取出一个单词，就依次替换每一位上的字母，在哈希集合中查找相邻单词。单词第一次入队时就从集合中移除，避免重复入队。这样既省去了两两比较建图的步骤，也保留了原词典。
+
 ```java
 public int ladderLength(String beginWord, String endWord, List<String> wordList) {
-    wordList.add(beginWord);
-    int N = wordList.size();
-    int start = N - 1;
-    int end = 0;
-    while (end < N && !wordList.get(end).equals(endWord)) {
-        end++;
-    }
-    if (end == N) {
+    Set<String> unvisited = new HashSet<>(wordList);
+    if (!unvisited.contains(endWord)) {
         return 0;
     }
-    List<Integer>[] graphic = buildGraphic(wordList);
-    return getShortestPath(graphic, start, end);
-}
-
-private List<Integer>[] buildGraphic(List<String> wordList) {
-    int N = wordList.size();
-    List<Integer>[] graphic = new List[N];
-    for (int i = 0; i < N; i++) {
-        graphic[i] = new ArrayList<>();
-        for (int j = 0; j < N; j++) {
-            if (isConnect(wordList.get(i), wordList.get(j))) {
-                graphic[i].add(j);
-            }
-        }
-    }
-    return graphic;
-}
-
-private boolean isConnect(String s1, String s2) {
-    int diffCnt = 0;
-    for (int i = 0; i < s1.length() && diffCnt <= 1; i++) {
-        if (s1.charAt(i) != s2.charAt(i)) {
-            diffCnt++;
-        }
-    }
-    return diffCnt == 1;
-}
-
-private int getShortestPath(List<Integer>[] graphic, int start, int end) {
-    Queue<Integer> queue = new LinkedList<>();
-    boolean[] marked = new boolean[graphic.length];
-    queue.add(start);
-    marked[start] = true;
+    Queue<String> queue = new ArrayDeque<>();
+    queue.add(beginWord);
+    unvisited.remove(beginWord);
     int path = 1;
     while (!queue.isEmpty()) {
         int size = queue.size();
-        path++;
         while (size-- > 0) {
-            int cur = queue.poll();
-            for (int next : graphic[cur]) {
-                if (next == end) {
-                    return path;
+            String word = queue.remove();
+            if (word.equals(endWord)) {
+                return path;
+            }
+            char[] chars = word.toCharArray();
+            for (int i = 0; i < chars.length; i++) {
+                char old = chars[i];
+                for (char c = 'a'; c <= 'z'; c++) {
+                    if (c == old) continue;
+                    chars[i] = c;
+                    String next = new String(chars);
+                    if (unvisited.remove(next)) {
+                        queue.add(next);
+                    }
                 }
-                if (marked[next]) {
-                    continue;
-                }
-                marked[next] = true;
-                queue.add(next);
+                chars[i] = old;
             }
         }
+        path++;
     }
     return 0;
 }
